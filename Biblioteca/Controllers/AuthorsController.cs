@@ -22,17 +22,27 @@ public class AuthorsController : Controller
     // GET: AUTHORS/Details/5
     public async Task<IActionResult> Details(int? id)
     {
-        if (id == null)
-        {
-            return NotFound();
-        }
+        if (id == null) return NotFound();
+        var author = await _context.Author.FirstOrDefaultAsync(a => a.ID == id);
+        if (author == null) return NotFound();
 
-        var author = await _context.Author
-            .FirstOrDefaultAsync(m => m.ID == id);
-        if (author == null)
-        {
-            return NotFound();
-        }
+        // cărțile autorului (proiecție, calculată în SQL)
+        ViewData["Books"] = await _context.Book
+            .Where(b => b.AuthorID == id)
+            .Select(b => new BookListItem(b.ID, b.Title, "",
+                b.Genre != null ? b.Genre.Name : "", b.Price, b.Orders.Count))
+            .ToListAsync();
+
+        // totalul comenzilor pentru toate cărțile autorului
+        ViewData["TotalOrders"] = await _context.Order.CountAsync(o => o.Book.AuthorID == id);
+
+        // [V4] B0: cea mai comandată carte a autorului (calculată în SQL)
+        var top = await _context.Book
+            .Where(b => b.AuthorID == id)
+            .OrderByDescending(b => b.Orders.Count)
+            .Select(b => new { b.Title, Count = b.Orders.Count })
+            .FirstOrDefaultAsync();
+        ViewData["TopBook"] = top == null ? "-" : $"{top.Title} ({top.Count} comenzi)";
 
         return View(author);
     }

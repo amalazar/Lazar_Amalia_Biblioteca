@@ -24,6 +24,7 @@ public class BooksController : Controller
         ViewData["CurrentSort"] = sortOrder;
         ViewData["TitleSortParm"] = sortOrder == "title" ? "title_desc" : "title";
         ViewData["PriceSortParm"] = sortOrder == "price" ? "price_desc" : "price";
+        ViewData["AuthorSortParm"] = sortOrder == "author" ? "author_desc" : "author";
 
         if (searchString != null) pageNumber = 1;
         else searchString = currentFilter;
@@ -39,6 +40,8 @@ public class BooksController : Controller
             "title_desc" => books.OrderByDescending(b => b.Title),
             "price" => books.OrderBy(b => b.Price),
             "price_desc" => books.OrderByDescending(b => b.Price),
+            "author" => books.OrderBy(b => b.Author!.LastName),
+            "author_desc" => books.OrderByDescending(b => b.Author!.LastName),
             _ => books.OrderByDescending(b => b.Year) // [V2] B0: an, descrescător
         };
 
