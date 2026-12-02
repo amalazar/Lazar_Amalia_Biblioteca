@@ -54,18 +54,14 @@ public class BooksController : Controller
     // GET: BOOKS/Details/5
     public async Task<IActionResult> Details(int? id)
     {
-        if (id == null)
-        {
-            return NotFound();
-        }
-
+        if (id == null) return NotFound();
         var book = await _context.Book
+            .Include(b => b.Author)
+            .Include(b => b.Genre)
+            .Include(b => b.Orders).ThenInclude(o => o.Customer)
+            .AsNoTracking()
             .FirstOrDefaultAsync(m => m.ID == id);
-        if (book == null)
-        {
-            return NotFound();
-        }
-
+        if (book == null) return NotFound();
         return View(book);
     }
 
