@@ -1,0 +1,79 @@
+@host = https://localhost:7133
+
+### 1. 
+GET {{host}}/api/v2/books
+
+### 2. 
+GET {{host}}/api/v2/books?genre=SF
+
+### 3. 
+GET {{host}}/api/v2/books?genre=SF&page=2
+
+### 4. 
+GET {{host}}/api/v2/books/3
+
+### 5.
+GET {{host}}/api/v2/books/999
+
+### 6.
+POST {{host}}/api/v2/books
+Content-Type: application/json
+
+{ "title": "Carte de test", "price": 25 }
+
+### 7. Trimiteți EXACT aceeași cerere încă o dată
+POST {{host}}/api/v2/books
+Content-Type: application/json
+
+{ "title": "Carte de test", "price": 25 }
+
+### 8. (înlocuiți 47 cu ID-ul vostru de la cererea 6)
+PATCH {{host}}/api/v2/books/47
+Content-Type: application/json
+
+{ "price": 30 }
+
+### 9. (înlocuiți 47 cu ID-ul vostru de la cererea 6)
+DELETE {{host}}/api/v2/books/47
+
+### 10. Trimiteți EXACT aceeași cerere încă o dată
+DELETE {{host}}/api/v2/books/47
+
+### 11. 
+POST {{host}}/api/v2/books
+Content-Type: application/json
+
+{ "title": "", "price": -5 }
+
+### 2a-1. Controller: carti SF
+GET {{host}}/api/books?genre=SF
+
+### 2a-2. Controller: cartea 3
+GET {{host}}/api/books/3
+
+### 2a-3. Controller: cartea 999
+GET {{host}}/api/books/999
+
+### 12. Doar pretul este gresit
+POST {{host}}/api/v2/books
+Content-Type: application/json
+
+{ "title": "Carte corecta", "price": -5 }
+
+### 13. Pret gresit la modificare
+PATCH {{host}}/api/v2/books/3
+Content-Type: application/json
+
+{ "price": 0 }
+
+### M3-1. Pitch pentru cartea 3
+POST {{host}}/api/v2/books/3/pitch
+
+### M3-2. Pitch pentru cartea 37
+POST {{host}}/api/v2/books/37/pitch
+
+### M3-3. Intrebare libera
+GET {{host}}/api/v2/ask?q=Ce%20carti%20de%20Liviu%20Rebreanu%20aveti%20in%20biblioteca%20si%20sunt%20disponibile%3F
+
+
+
