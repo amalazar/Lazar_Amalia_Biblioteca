@@ -17,11 +17,16 @@ public class BooksController : Controller
         _logger = logger;
     }
 
-    // GET: Books (sortare + căutare)
-    public async Task<IActionResult> Index(string? sortOrder, string? searchString)
+    // GET: Books (sortare + căutare + paginare)
+    public async Task<IActionResult> Index(string? sortOrder, string? currentFilter,
+        string? searchString, int? pageNumber)
     {
+        ViewData["CurrentSort"] = sortOrder;
         ViewData["TitleSortParm"] = sortOrder == "title" ? "title_desc" : "title";
         ViewData["PriceSortParm"] = sortOrder == "price" ? "price_desc" : "price";
+
+        if (searchString != null) pageNumber = 1;
+        else searchString = currentFilter;
         ViewData["CurrentFilter"] = searchString;
 
         var books = _context.Book.AsQueryable();
@@ -37,13 +42,13 @@ public class BooksController : Controller
             _ => books.OrderByDescending(b => b.Year) // [V2] B0: an, descrescător
         };
 
-        var rows = await books
-            .Select(b => new BookListItem(b.ID, b.Title,
-                b.Author != null ? b.Author.FirstName + " " + b.Author.LastName : "",
-                b.Genre != null ? b.Genre.Name : "",
-                b.Price, b.Orders.Count))
-            .ToListAsync();
-        return View(rows);
+        var rows = books.Select(b => new BookListItem(b.ID, b.Title,
+            b.Author != null ? b.Author.FirstName + " " + b.Author.LastName : "",
+            b.Genre != null ? b.Genre.Name : "",
+            b.Price, b.Orders.Count));
+
+        const int pageSize = 6; // [V1] A1: 6 cărți pe pagină
+        return View(await PaginatedList<BookListItem>.CreateAsync(rows, pageNumber ?? 1, pageSize));
     }
 
     // GET: BOOKS/Details/5
