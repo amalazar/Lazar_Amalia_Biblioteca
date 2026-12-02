@@ -1,87 +1,34 @@
-@model Biblioteca.Models.Book
-
+@model Book
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Detalii carte";
 }
 
-<h1>Details</h1>
+<h1>@Model.Title</h1>
+<hr />
+<dl class="row">
+    <dt class="col-sm-2">Autor</dt>
+    <dd class="col-sm-10">@Model.Author?.FullName</dd>
+    <dt class="col-sm-2">Gen</dt>
+    <dd class="col-sm-10">@Model.Genre?.Name</dd>
+    <dt class="col-sm-2">An</dt>
+    <dd class="col-sm-10">@Model.Year</dd>
+    <dt class="col-sm-2">Preț</dt>
+    <dd class="col-sm-10">@Model.Price.ToString("0.00") lei</dd>
+    <dt class="col-sm-2">Descriere</dt>
+    <dd class="col-sm-10">@Model.Description</dd>
 
+    <dt class="col-sm-2">Comenzi</dt>
+    <dd class="col-sm-10">
+        <table class="table table-sm">
+            <tr><th>Cititor</th><th>Data</th></tr>
+            @foreach (var o in Model.Orders.OrderByDescending(o => o.OrderDate))
+            {
+                <tr><td>@o.Customer.Name</td><td>@o.OrderDate.ToString("yyyy-MM-dd")</td></tr>
+            }
+        </table>
+    </dd>
+</dl>
 <div>
-    <h4>Book</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Title)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Title)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Year)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Year)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Price)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Price)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Description)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Description)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.AuthorID)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.AuthorID)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Author)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Author)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.GenreID)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.GenreID)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Genre)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Genre)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Orders)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Orders)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Publishers)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Publishers)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.ID">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+    <a asp-action="Edit" asp-route-id="@Model.ID">Edit</a> |
+    <a asp-action="Index">Înapoi la listă</a>
 </div>
