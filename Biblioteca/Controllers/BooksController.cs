@@ -17,9 +17,9 @@ public class BooksController : Controller
         _logger = logger;
     }
 
-    // GET: Books (sortare + căutare + paginare)
+    // GET: Books (sortare + căutare + filtru editură + paginare)
     public async Task<IActionResult> Index(string? sortOrder, string? currentFilter,
-        string? searchString, int? pageNumber)
+        string? searchString, int? publisherId, int? pageNumber)
     {
         ViewData["CurrentSort"] = sortOrder;
         ViewData["TitleSortParm"] = sortOrder == "title" ? "title_desc" : "title";
@@ -30,9 +30,16 @@ public class BooksController : Controller
         else searchString = currentFilter;
         ViewData["CurrentFilter"] = searchString;
 
+        // [V3] A1: filtru după editură (listă cu opțiunea „Toate”)
+        ViewData["CurrentPublisher"] = publisherId;
+        ViewData["PublisherFilter"] = new SelectList(
+            _context.Publisher.OrderBy(p => p.Name).ToList(), "ID", "Name", publisherId);
+
         var books = _context.Book.AsQueryable();
         if (!string.IsNullOrEmpty(searchString))
             books = books.Where(b => b.Title.Contains(searchString));
+        if (publisherId != null)
+            books = books.Where(b => b.Publishers.Any(p => p.ID == publisherId));
 
         books = sortOrder switch
         {
