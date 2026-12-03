@@ -1,9 +1,11 @@
-using Scalar.AspNetCore;
-using Microsoft.Extensions.AI;
-using OllamaSharp;
-using Biblioteca.Data;
 using Biblioteca.Api;
+using Biblioteca.Data;
+using Biblioteca.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.AI;
+using Microsoft.Extensions.ML;
+using OllamaSharp;
+using Scalar.AspNetCore;
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("LibraryContext") ?? throw new InvalidOperationException("Connection string 'LibraryContext' not found.");
 
@@ -16,6 +18,11 @@ builder.Services.AddValidation();
 builder.Services.AddOpenApi();
 IChatClient chat = new OllamaApiClient(new Uri("http://localhost:11434"), "llama3.2");
 builder.Services.AddChatClient(chat);
+builder.Services
+    .AddPredictionEnginePool<BookRating, BookRatingPrediction>()
+    .FromFile(modelName: "BookRecommender",
+              filePath: "MLModels/BookRecommender.zip",
+              watchForChanges: true);
 var app = builder.Build();
 app.MapLibraryApi();
 app.MapPost("/api/v2/books/{id:int}/pitch", async (int id, LibraryContext db, IChatClient ai) =>
