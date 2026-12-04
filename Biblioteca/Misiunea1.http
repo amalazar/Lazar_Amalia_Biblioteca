@@ -74,6 +74,14 @@ POST {{host}}/api/v2/books/37/pitch
 
 ### M3-3. Intrebare libera
 GET {{host}}/api/v2/ask?q=Ce%20carti%20de%20Liviu%20Rebreanu%20aveti%20in%20biblioteca%20si%20sunt%20disponibile%3F
+### M5-1. Cititorul 5
+GET {{host}}/api/v2/readers/5/recommendations
+
+### M5-2. Cititorul 5, top 3
+GET {{host}}/api/v2/readers/5/recommendations?top=3
+
+### M5-3. Cititor nou (cold start)
+GET {{host}}/api/v2/readers/999/recommendations
 
 
 
