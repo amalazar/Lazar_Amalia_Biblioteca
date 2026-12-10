@@ -10,11 +10,13 @@ using Microsoft.Extensions.ML;
 public class BooksController : Controller
 {
     private readonly LibraryContext _context;
+    private readonly DocumentIndex _index;
     private readonly ILogger<BooksController> _logger;
 
-    public BooksController(LibraryContext context, ILogger<BooksController> logger)
+    public BooksController(LibraryContext context, DocumentIndex index, ILogger<BooksController> logger)
     {
         _context = context;
+        _index = index;
         _logger = logger;
     }
 
@@ -93,6 +95,7 @@ public class BooksController : Controller
         {
             _context.Add(book);
             await _context.SaveChangesAsync();
+            await _index.IndexBookAsync(_context, book.ID);
             return RedirectToAction(nameof(Index));
         }
         return View(book);
@@ -134,6 +137,7 @@ public class BooksController : Controller
         book.Description = vm.Description;
         book.AuthorID = vm.AuthorID; book.GenreID = vm.GenreID;
         await _context.SaveChangesAsync();
+        await _index.IndexBookAsync(_context, book.ID);
         return RedirectToAction(nameof(Index));
     }
 
@@ -175,6 +179,7 @@ public class BooksController : Controller
         }
 
         await _context.SaveChangesAsync();
+        if (id is not null) await _index.RemoveBookAsync(id.Value);
         return RedirectToAction(nameof(Index));
     }
 
