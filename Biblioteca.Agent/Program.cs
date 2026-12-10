@@ -9,6 +9,10 @@ using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using OpenAI;
 using System.ClientModel;
+Console.OutputEncoding = System.Text.Encoding.UTF8;
+Console.InputEncoding = System.Text.Encoding.UTF8;
+
+// Portul https al aplicatiei Biblioteca (launchSettings.json)
 
 // Portul https al aplicatiei Biblioteca (launchSettings.json)
 const string McpEndpoint = "https://localhost:7133/mcp";

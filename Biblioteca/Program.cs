@@ -33,6 +33,10 @@ builder.Services.AddMcpServer()
 builder.Services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(
         new OllamaApiClient(new Uri("http://localhost:11434"), "embeddinggemma"));
 builder.Services.AddSingleton<DocumentIndex>();
+builder.Services.AddSingleton<DocumentIndex>();          // linia 35, există deja
+
+builder.Services.AddKeyedSingleton<IChatClient>("ollama",
+    new OllamaApiClient(new Uri("http://localhost:11434"), "llama3.2"));
 builder.Services.AddPredictionEnginePool<BookText, GenrePrediction>()
     .FromFile(modelName: "GenreClassifier",
               filePath: "MLModels/GenreClassifier.zip", watchForChanges: true);
