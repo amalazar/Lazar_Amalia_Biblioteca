@@ -38,47 +38,8 @@ app.MapGrpcService<RecommenderGrpcService>();
 app.MapMcp("/mcp");
 app.MapLibraryApi();
 app.MapGet("/api/v2/readers/{id:int}/recommendations",
-    async (int id, int? top, LibraryContext db,
-           PredictionEnginePool<BookRating, BookRatingPrediction> pool) =>
-    {
-        var n = Math.Clamp(top ?? 5, 1, 20);
-        var rated = await db.Rating.Where(r => r.ReaderId == id)
-            .Select(r => r.BookID).ToListAsync();
-        var candidates = await db.Book.AsNoTracking()
-            .Where(b => !rated.Contains(b.ID))
-            .Select(b => new { b.ID, b.Title }).ToListAsync();
-
-        var recs = candidates
-            .Select(b => new RecommendationDto(b.ID, b.Title,
-                pool.Predict("BookRecommender",
-                    new BookRating { UserId = id, BookId = b.ID }).Score, false))
-            .Where(r => !float.IsNaN(r.Score))
-            .OrderByDescending(r => r.Score)
-            .Take(n).ToList();
-
-        if (recs.Count == 0) // cold start: regula echipei
-        {
-            const int N = 20;
-            var stats = await db.Rating.GroupBy(r => r.BookID)
-                .Select(g => new { BookId = g.Key, Count = g.Count(), Avg = g.Average(r => (double)r.Stars) })
-                .ToListAsync();
-            var titles = await db.Book.AsNoTracking().ToDictionaryAsync(b => b.ID, b => b.Title);
-
-            // R1 · cele mai multe evaluări
-            // recs = stats.OrderByDescending(s => s.Count).Take(n)
-            //     .Select(s => new RecommendationDto(s.BookId, titles[s.BookId], s.Count, true)).ToList();
-
-            // R2 · cea mai mare medie, fără prag
-            // recs = stats.OrderByDescending(s => s.Avg).Take(n)
-            //     .Select(s => new RecommendationDto(s.BookId, titles[s.BookId], (float)s.Avg, true)).ToList();
-
-            // R3 · cea mai mare medie, cu minimum N evaluări (regula păstrată)
-            recs = stats.Where(s => s.Count >= N).OrderByDescending(s => s.Avg).Take(n)
-                .Select(s => new RecommendationDto(s.BookId, titles[s.BookId], (float)s.Avg, true)).ToList();
-        }
-
-        return TypedResults.Ok(recs);
-    })
+    async (int id, int? top, RecommendationService recs, CancellationToken ct) =>
+        TypedResults.Ok(await recs.RecommendWithThresholdAsync(id, top ?? 5, ct)))
 .WithTags("Recomandări");
 app.MapPost("/api/v2/books/{id:int}/pitch", async (int id, LibraryContext db, IChatClient ai) =>
 {
